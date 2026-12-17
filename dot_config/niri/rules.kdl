@@ -49,6 +49,11 @@ window-rule {
 }
 
 window-rule {
+    match title=r#"(?i)launcher|manager"#
+    open-floating true
+}
+
+window-rule {
     match app-id=r#"(?i)iwgtk"#
     open-floating true
 }

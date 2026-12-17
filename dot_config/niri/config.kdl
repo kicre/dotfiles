@@ -45,7 +45,8 @@ environment {
     // 常用应用集中定义：binds.kdl 中通过 spawn-sh "exec $变量名" 启动。
     // 不要命名为 BROWSER：xdg-settings 见到 $BROWSER 就拒绝 set default-web-browser
     DEFAULT_BROWSER "helium-browser"
-    FILE_MANAGER "nautilus"
+    FILE_MANAGER "bennu"
+    EDITOR "winc"
     TERMINAL "ghostty"
     APP_LAUNCHER "fuzzel"
     SCREEN_LOCKER "hyprlock"

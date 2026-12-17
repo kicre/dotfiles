@@ -6,6 +6,7 @@ export LANGUAGE=zh_CN:en_SG
 export PATH="/home/kicre/.local/bin:$PATH"
 
 export EDITOR="hx"
+export VISUAL="hx"
 export SUDO_EDITOR="hx"
 
 # vim 

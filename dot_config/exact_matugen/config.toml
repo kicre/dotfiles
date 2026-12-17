@@ -1,8 +1,8 @@
 [config]
 prefer = "less-saturation"
 
-[config.wallpaper]
-command = "awww"
+# [config.wallpaper]
+# command = "awww"
 #arguments = ["img", "--transition-type", "center"]
 #set = false 
 
