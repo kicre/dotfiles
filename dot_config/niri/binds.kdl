@@ -13,12 +13,11 @@ binds {
     // shows a list of important hotkeys.
     Mod+Shift+Slash { show-hotkey-overlay; }
 
-    // 程序本体在 config.kdl 的 environment 中定义
-    Mod+B hotkey-overlay-title="启动浏览器" { spawn-sh "exec $DEFAULT_BROWSER"; }
-    Mod+T hotkey-overlay-title="启动终端" { spawn-sh "exec $TERMINAL"; }
-    Mod+E hotkey-overlay-title="启动文件管理器" { spawn-sh "exec $FILE_MANAGER"; }
-    Mod+D hotkey-overlay-title="启动应用启动器" { spawn-sh "exec $APP_LAUNCHER"; }
-    Super+Alt+L hotkey-overlay-title="锁屏" { spawn-sh "exec $SCREEN_LOCKER"; }
+    Mod+B hotkey-overlay-title="启动浏览器" { spawn-sh "exec brave"; }
+    Mod+T hotkey-overlay-title="启动终端" { spawn-sh "exec ghostty"; }
+    Mod+E hotkey-overlay-title="启动文件管理器" { spawn-sh "exec bennu"; }
+    Mod+D hotkey-overlay-title="启动应用启动器" { spawn-sh "exec fuzzel"; }
+    Super+Alt+L hotkey-overlay-title="锁屏" { spawn-sh "exec hyprlock"; }
 
     // You can also use a shell. Do this if you need pipes, multiple commands, etc.
     // Note: the entire command goes as a single argument in the end.
