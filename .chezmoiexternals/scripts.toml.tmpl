@@ -1,0 +1,11 @@
+{{ if ne .chezmoi.os "windows" }}
+
+[".config/scripts/cliphist-fuzzel-img"]
+    type = "file"
+    url = "https://raw.githubusercontent.com/sentriz/cliphist/refs/heads/master/contrib/cliphist-fuzzel-img"
+    exact = true
+    stripComponents = 1
+    refreshPeriod = "168h"
+    executable = true
+
+{{ end }}
