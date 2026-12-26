@@ -16,6 +16,7 @@
 	"modules-right": [
 		"group/audio",
 		"custom/brightness",
+		"custom/theme",
 		"bluetooth",
 		"network",
 		"tray",
@@ -198,6 +199,14 @@
 			"on-scroll-up": "shift_up",
 			"on-scroll-down": "shift_down"
 		}
+	},
+	"custom/theme": {
+		"format": "{}",
+		"return-type": "json",
+		"interval": 30,
+		"tooltip": true,
+		"exec": "~/.config/scripts/theme-status.sh",
+		"on-click": "niri msg action spawn-sh -- '~/.config/scripts/theme-toggle.sh'"
 	},
 	"custom/power": {
 		"format": "󰐥",

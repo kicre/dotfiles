@@ -5,6 +5,23 @@
 DEFAULT_INTERVAL=300 # In seconds
 DEFAULT_WALLPAPER_DIR="${HOME}/Pictures/wallpapers"
 
+apply_theme() {
+	scheme=$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null | tr -d "'")
+	[ "$scheme" = "prefer-dark" ] && mode=dark || mode=light
+	matugen image "$1" -t scheme-neutral -m "$mode"
+}
+
+if [ "${1:-}" = "--apply" ]; then
+	img=$(awww query 2>/dev/null | sed -n 's/.*currently displaying: image: //p' | head -1)
+	[ -n "$img" ] || img=$(sed -n 's/^\$image = //p' "${HOME}/.config/hypr/colors.conf" 2>/dev/null)
+	if [ -z "$img" ]; then
+		echo "awww_randomize: no wallpaper image found" >&2
+		exit 1
+	fi
+	apply_theme "$img"
+	exit 0
+fi
+
 WALLPAPER_DIR="${1:-$DEFAULT_WALLPAPER_DIR}"
 
 if [ ! -d "$WALLPAPER_DIR" ]; then
@@ -26,7 +43,7 @@ while true; do
 	| sort -n | cut -d':' -f2- \
 	| while read -r img; do
 		awww img --resize="$RESIZE_TYPE" "$img"
-		matugen image "$img" -t scheme-neutral -m light
+		apply_theme "$img"
 		sleep "${2:-$DEFAULT_INTERVAL}"
 	done
 done

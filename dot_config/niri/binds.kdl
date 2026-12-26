@@ -25,6 +25,8 @@ binds {
 
     Mod+Alt+V { spawn-sh "~/.config/fuzzel/scripts/cliphist-fuzzel-img"; }
 
+    Mod+Shift+T hotkey-overlay-title="切换亮暗主题" { spawn-sh "~/.config/scripts/theme-toggle.sh"; }
+
     // Example volume keys mappings for PipeWire & WirePlumber.
     // The allow-when-locked=true property makes them work even when the session is locked.
     XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.05+"; }
