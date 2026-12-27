@@ -19,6 +19,13 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
+# 保留原始参数：非 root 自动 sudo 重执行时需要（解析循环会 shift 消耗）
+ORIG_ARGS=("$@")
+SCRIPT_PATH="$0"
+if command -v readlink >/dev/null 2>&1; then
+  SCRIPT_PATH="$(readlink -f "$0" 2>/dev/null || printf '%s' "$0")"
+fi
+
 #---------------------- 可配置项 ----------------------
 INSTALL_BIN="/usr/local/bin/sing-box"
 CONFIG_DIR="/etc/sing-box"
@@ -692,7 +699,12 @@ while (( $# )); do
   esac
 done
 
-[[ $EUID -eq 0 ]] || die "请以 root 运行：sudo bash $0 $*"
+if [[ $EUID -ne 0 ]]; then
+  if [[ -t 0 ]]; then
+    exec sudo -- bash "$SCRIPT_PATH" "${ORIG_ARGS[@]}"
+  fi
+  die "请以 root 运行：sudo bash $SCRIPT_PATH ${ORIG_ARGS[*]}"
+fi
 
 (( ${#POSITIONAL[@]} <= 1 )) || die "多余的位置参数: ${POSITIONAL[*]}"
 ACTION="${POSITIONAL[0]:-}"
