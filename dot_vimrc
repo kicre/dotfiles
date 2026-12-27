@@ -39,7 +39,11 @@ set smartindent
 set shiftround
 set backspace=indent,eol,start
 if exists('+jumpoptions')
-  silent! set jumpoptions=view
+  if has('nvim')
+    set jumpoptions=view
+  else
+    set jumpoptions=stack
+  endif
 endif
 
 " 界面 ------------------------------------------------------------------
@@ -97,18 +101,119 @@ augroup minimal_prose
   autocmd FileType markdown,text setlocal wrap linebreak
 augroup END
 
+" 只读文件保存（sudo 提权，与 nvim 配置同步）----------------------------
+function! s:NeedsElevation(path) abort
+  if a:path ==# '' || isdirectory(a:path)
+    return 0
+  endif
+  if !empty(getftype(a:path))
+    return filewritable(a:path) == 0
+  endif
+  let dir = fnamemodify(a:path, ':h')
+  return !empty(getftype(dir)) && filewritable(dir) == 0
+endfunction
+
+function! s:SudoPassword() abort
+  if !executable('sudo')
+    return {'ok': 0, 'error': '未找到 sudo'}
+  endif
+  call system('sudo -n true 2>&1')
+  if v:shell_error == 0
+    return {'ok': 1, 'password': ''}
+  endif
+  let detail = ''
+  for attempt in range(1, 3)
+    let prompt = attempt == 1 ? 'sudo 密码: ' : printf('sudo 密码错误，重试 (%d/3): ', attempt)
+    redraw
+    let input = inputsecret(prompt)
+    if input ==# ''
+      return {'ok': 0, 'error': '已取消'}
+    endif
+    let out = system('sudo -S -v 2>&1', input . "\n")
+    if v:shell_error == 0
+      return {'ok': 1, 'password': input}
+    endif
+    let detail = trim(out)
+    if detail !~? '\v(password|密码|try again|重试)'
+      return {'ok': 0, 'error': detail}
+    endif
+  endfor
+  return {'ok': 0, 'error': detail !=# '' ? detail : 'sudo 认证失败'}
+endfunction
+
+function! s:SudoWrite() abort
+  let path = expand('%:p')
+  if path ==# ''
+    return
+  endif
+  let lines = getline(1, '$')
+  let tmp = tempname()
+  if &eol
+    call writefile(lines, tmp)
+  else
+    call writefile(lines, tmp, 'b')
+  endif
+  try
+    let auth = s:SudoPassword()
+    if !auth.ok
+      echohl ErrorMsg | echomsg '提权写入失败：' . auth.error | echohl None
+      return
+    endif
+    let flag = auth.password ==# '' ? '-n' : '-S'
+    let cmd = 'sudo ' . flag . ' -- sh -c '
+          \ . shellescape('cat -- "$1" > "$2"') . ' sh '
+          \ . shellescape(tmp) . ' ' . shellescape(path) . ' 2>&1'
+    let out = system(cmd, auth.password ==# '' ? '' : auth.password . "\n")
+    if v:shell_error != 0
+      echohl ErrorMsg | echomsg '提权写入失败：' . trim(out) | echohl None
+      return
+    endif
+    setlocal nomodified noreadonly
+    echomsg '已提权写入：' . path
+  finally
+    call delete(tmp)
+  endtry
+endfunction
+
+function! s:Save() abort
+  let path = expand('%:p')
+  if s:NeedsElevation(path)
+    call s:SudoWrite()
+  else
+    write
+  endif
+endfunction
+
+function! s:SetupSudoWrite(buf) abort
+  if !has('unix') || !executable('sudo')
+    return
+  endif
+  let path = fnamemodify(bufname(a:buf), ':p')
+  if path ==# '' || !s:NeedsElevation(path) || getbufvar(a:buf, 'sudo_write_ready', 0)
+    return
+  endif
+  call setbufvar(a:buf, 'sudo_write_ready', 1)
+  call setbufvar(a:buf, '&readonly', 0)
+  execute 'autocmd minimal_sudo_write BufWriteCmd <buffer=' . a:buf . '> call s:SudoWrite()'
+endfunction
+
+augroup minimal_sudo_write
+  autocmd!
+  autocmd BufReadPost,BufNewFile * call s:SetupSudoWrite(str2nr(expand('<abuf>')))
+augroup END
+
 " 键位（与 nvim 配置同步）----------------------------------------------
 let mapleader = " "
 
 " 保存 / 退出 / 新文件
-nnoremap <leader>w :w<CR>
+nnoremap <leader>w :call <SID>Save()<CR>
 nnoremap <leader>q :q<CR>
 nnoremap <leader>fn <cmd>enew<cr>
 nnoremap <leader>qq <cmd>qa<cr>
-inoremap <C-s> <cmd>w<cr><esc>
-xnoremap <C-s> <cmd>w<cr><esc>
-nnoremap <C-s> <cmd>w<cr><esc>
-snoremap <C-s> <cmd>w<cr><esc>
+inoremap <C-s> <cmd>call <SID>Save()<cr><esc>
+xnoremap <C-s> <cmd>call <SID>Save()<cr><esc>
+nnoremap <C-s> <cmd>call <SID>Save()<cr><esc>
+snoremap <C-s> <cmd>call <SID>Save()<cr><esc>
 
 " 清搜索高亮（仍能退出插入模式）
 function! s:ClearHl() abort
