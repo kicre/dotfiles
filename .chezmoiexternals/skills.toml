@@ -1,0 +1,15 @@
+[".agents/skills/mattpocock"]
+    type = "archive"
+    url = "https://github.com/mattpocock/skills/archive/main.tar.gz"
+    exact = true
+    stripComponents = 2
+    refreshPeriod = "168h"
+    include = ["*/skills/**"]
+
+[".agents/skills/karpathy-guidelines"]
+    type = "archive"
+    url = "https://github.com/multica-ai/andrej-karpathy-skills/archive/main.tar.gz"
+    exact = true
+    stripComponents = 3
+    refreshPeriod = "168h"
+    include = ["*/skills/karpathy-guidelines/**"]
