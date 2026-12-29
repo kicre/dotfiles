@@ -4,20 +4,24 @@
 
 DEFAULT_INTERVAL=300 # In seconds
 DEFAULT_WALLPAPER_DIR="${HOME}/Pictures/wallpapers"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/awww_randomize"
+LAST_IMAGE_FILE="${STATE_DIR}/last-image"
+DEFAULT_COLOR="#d5c1cf"
 
 apply_theme() {
 	scheme=$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null | tr -d "'")
 	[ "$scheme" = "prefer-dark" ] && mode=dark || mode=light
-	matugen image "$1" -t scheme-neutral -m "$mode"
+	if [ -n "${1:-}" ]; then
+		matugen image "$1" -t scheme-rainbow -m "$mode"
+	else
+		matugen color hex "$DEFAULT_COLOR" -m "$mode"
+		# matugen color hex "$DEFAULT_COLOR" -t scheme-rainbow -m "$mode"
+	fi
 }
 
 if [ "${1:-}" = "--apply" ]; then
 	img=$(awww query 2>/dev/null | sed -n 's/.*currently displaying: image: //p' | head -1)
-	[ -n "$img" ] || img=$(sed -n 's/^\$image = //p' "${HOME}/.config/hypr/colors.conf" 2>/dev/null)
-	if [ -z "$img" ]; then
-		echo "awww_randomize: no wallpaper image found" >&2
-		exit 1
-	fi
+	[ -n "$img" ] || img=$(cat "$LAST_IMAGE_FILE" 2>/dev/null)
 	apply_theme "$img"
 	exit 0
 fi
@@ -43,6 +47,8 @@ while true; do
 	| sort -n | cut -d':' -f2- \
 	| while read -r img; do
 		awww img --resize="$RESIZE_TYPE" "$img"
+		mkdir -p "$STATE_DIR"
+		printf '%s\n' "$img" > "$LAST_IMAGE_FILE"
 		apply_theme "$img"
 		sleep "${2:-$DEFAULT_INTERVAL}"
 	done
